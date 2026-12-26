@@ -1,0 +1,43 @@
+name: MacBook-bevakare
+on:
+  schedule:
+    - cron: '3-59/10 * * * *'   # var 10:e minut; GitHub kan starta senare vid hög belastning
+  workflow_dispatch:
+    inputs:
+      testnotis:
+        description: Skicka bara en testnotis
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: bevakare
+jobs:
+  skanna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      NTFY_AMNE: ${{ secrets.NTFY_AMNE }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Testnotis
+        if: ${{ inputs.testnotis }}
+        shell: pwsh
+        run: ./bevaka.ps1 -Testnotis
+      - name: Hämta vilka fynd som redan larmats
+        if: ${{ !inputs.testnotis }}
+        uses: actions/cache/restore@v6
+        with:
+          path: status.json
+          key: status-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: status-
+      - name: Skanna
+        if: ${{ !inputs.testnotis }}
+        shell: pwsh
+        run: ./bevaka.ps1
+      - name: Spara status
+        if: ${{ always() && !inputs.testnotis && hashFiles('status.json') != '' }}
+        uses: actions/cache/save@v6
+        with:
+          path: status.json
+          key: status-${{ github.run_id }}-${{ github.run_attempt }}
