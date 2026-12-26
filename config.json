@@ -1,0 +1,7 @@
+{
+  "maxPris": 17000,
+  "modeller": ["MacBook Air", "MacBook Pro"],
+  "uteslut": ["Neo"],
+  "elgigantenPaminnelser": ["08:00", "12:00", "17:00"],
+  "ntfyServer": "https://ntfy.sh"
+}
